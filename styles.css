@@ -76,6 +76,12 @@ body:not(.subpage) .site-header{padding-block:10px;min-height:100px}
 .footer-top .brand-logo{width:136px}
 .hero{background:#080808;color:#fff;--grey:#b8b8b8;height:min(416px,calc(100svh - 100px))}
 .owner-copy .button,.header-call{background:#202020;border-color:#202020;color:#fff}
+.header-call:is(:hover, :focus-visible, :active) {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px currentColor;
+  text-decoration: none;
+}
 .owner-copy .button:hover{background:#444}
 .hero-equipment img{mix-blend-mode:normal}
 .visit-band{background:#fff;border-bottom:1px solid var(--line)}
