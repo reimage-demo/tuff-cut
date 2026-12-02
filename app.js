@@ -62,6 +62,10 @@
       if (mobile.matches) {
         dialog.classList.toggle('pointer-open', event.detail > 0);
         const rect = toggle.getBoundingClientRect();
+        const mark = header.querySelector('.brand-logo').getBoundingClientRect();
+        dialog.style.setProperty('--logo-left', mark.left + 'px');
+        dialog.style.setProperty('--logo-top', mark.top + 'px');
+        dialog.style.setProperty('--logo-width', mark.width + 'px');
         scrollPosition = scrollY;
         dialog.style.setProperty('--close-x', (rect.left + rect.width / 2) + 'px');
         dialog.style.setProperty('--close-y', (rect.top + rect.height / 2) + 'px');
