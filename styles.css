@@ -21,6 +21,12 @@ body:not(.subpage) .site-header{min-height:76px;padding-block:14px}
 .hero-copy{position:relative;z-index:1;width:min(620px,calc(100% - 360px));min-width:0;text-align:center}
 .hero h1{font-size:clamp(36px,4vw,48px);line-height:1.08}
 .hero .button{margin-top:24px;min-width:0;font-size:16px}
+.hero .button:is(:hover, :focus-visible, :active) {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--white);
+  text-decoration: none;
+}
 
 .hero-equipment{position:absolute;inset:0;z-index:0;pointer-events:none;user-select:none}
 .hero-equipment img{position:absolute;object-fit:contain;height:auto;max-width:none}
