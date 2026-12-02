@@ -56,3 +56,26 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .mobile-menu .menu-dismiss { appearance: none; border: 0; box-shadow: none; background: transparent; -webkit-tap-highlight-color: transparent; }
 .mobile-menu .menu-dismiss:focus { outline: none; }
 .mobile-menu:not(.pointer-open) .menu-dismiss:focus-visible { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-size: 24px 2px; background-position: center bottom 4px; }
+
+.header-actions { display:flex; align-items:center; justify-self:end; gap:12px; pointer-events:auto; }
+.header-actions .header-call { display:inline-grid; place-items:center; white-space:nowrap; }
+.header-actions .social-profile { width:44px; min-height:44px; }
+.mobile-menu-bar { padding:8px max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left)); min-height:var(--site-header-height); }
+.mobile-menu .menu-dismiss { position:absolute; left:var(--close-x); top:var(--close-y); transform:translate(-50%,-50%); }
+.mobile-menu-content .social-icons { gap:8px; }
+.mobile-menu-content .social-profile { width:48px; min-height:48px; }
+.mobile-menu-content .social-icons img { width:32px; height:32px; object-fit:contain; }
+.mobile-menu-content nav a { text-decoration:none; text-underline-offset:.2em; text-decoration-thickness:1px; }
+.mobile-menu-content nav .menu-booking { justify-self:center; width:fit-content; max-width:100%; box-sizing:border-box; padding:6px 20px; margin-top:8px; background:#fafaf9; color:#191919; border-radius:999px; text-decoration:none; }
+@media (hover:hover) {
+  .mobile-menu-content nav a:not(.menu-booking):hover { text-decoration:underline; }
+}
+.mobile-menu-content nav .menu-booking:is(:hover,:focus,:active) { text-decoration:none; }
+.mobile-menu-content nav .menu-booking:is(:hover,:active) { background:#dededb; }
+@media (max-width:800px), (max-width:960px) and (max-height:540px) and (pointer:coarse) {
+  .js .site-header.wrap { display:flex; flex-wrap:nowrap; align-items:center; gap:8px; }
+  .site-header .header-actions { margin-left:auto; }
+  .site-header .header-actions .header-call,.js .site-header #main-nav { display:none; }
+  .site-header .menu-toggle { order:3; flex:none; }
+  .js .link-landing > .site-header.compact-header { position:sticky; left:auto; transform:none; background:#fafaf9; pointer-events:auto; }
+}

@@ -11,7 +11,7 @@
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('#main-nav');
   if (toggle && nav) {
-    const mobile = window.matchMedia('(max-width: 800px)');
+    const mobile = window.matchMedia('(max-width:800px), (max-width:960px) and (max-height:540px) and (pointer:coarse)');
     const dialog = document.createElement('dialog');
     dialog.className = 'mobile-menu';
     dialog.id = 'mobile-menu';
@@ -29,15 +29,24 @@
     const links = document.createElement('nav');
     links.setAttribute('aria-label', 'Main navigation');
     for (const link of nav.querySelectorAll(':scope > a')) links.append(link.cloneNode(true));
+    const booking = header.querySelector('.header-call').cloneNode(true);
+    booking.className = 'menu-booking';
+    links.append(booking);
     content.append(links);
-    const social = document.querySelector('.social-icons');
+    const social = header.querySelector('.social-icons');
     if (social) content.append(social.cloneNode(true));
     dialog.append(bar, content);
     document.body.append(dialog);
 
+    let scrollPosition = 0;
     function closeMenu() {
+      const wasOpen = dialog.open;
       if (dialog.open) dialog.close();
       document.documentElement.classList.remove('menu-open');
+      if (wasOpen) {
+        toggle.focus({preventScroll:true});
+        window.scrollTo({top:scrollPosition,behavior:'instant'});
+      }
       nav.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', 'Open menu');
@@ -53,8 +62,9 @@
       if (mobile.matches) {
         dialog.classList.toggle('pointer-open', event.detail > 0);
         const rect = toggle.getBoundingClientRect();
-        dialog.style.setProperty('--close-inset', Math.max(8, innerWidth - rect.right) + 'px');
-        dialog.style.setProperty('--bar-top', Math.max(0, rect.top - 12) + 'px');
+        scrollPosition = scrollY;
+        dialog.style.setProperty('--close-x', (rect.left + rect.width / 2) + 'px');
+        dialog.style.setProperty('--close-y', (rect.top + rect.height / 2) + 'px');
         document.documentElement.classList.add('menu-open');
         dialog.showModal();
         dismiss.focus({preventScroll:true});
