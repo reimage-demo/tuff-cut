@@ -12,19 +12,71 @@
   const nav = document.querySelector('#main-nav');
   if (toggle && nav) {
     const mobile = window.matchMedia('(max-width: 800px)');
+    const dialog = document.createElement('dialog');
+    dialog.className = 'mobile-menu';
+    dialog.id = 'mobile-menu';
+    dialog.setAttribute('aria-label', 'Site menu');
+    const bar = document.createElement('div');
+    bar.className = 'mobile-menu-bar';
+    const logo = document.querySelector('.brand-logo').cloneNode(true);
+    const dismiss = document.createElement('button');
+    dismiss.className = 'menu-dismiss';
+    dismiss.type = 'button';
+    dismiss.setAttribute('aria-label', 'Close menu');
+    bar.append(logo, dismiss);
+    const content = document.createElement('div');
+    content.className = 'mobile-menu-content';
+    const links = document.createElement('nav');
+    links.setAttribute('aria-label', 'Main navigation');
+    for (const link of nav.querySelectorAll(':scope > a')) links.append(link.cloneNode(true));
+    content.append(links);
+    const social = document.querySelector('.social-icons');
+    if (social) content.append(social.cloneNode(true));
+    dialog.append(bar, content);
+    document.body.append(dialog);
+
     function closeMenu() {
+      if (dialog.open) dialog.close();
+      document.documentElement.classList.remove('menu-open');
       nav.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', 'Open menu');
     }
-    function syncMenu() { toggle.hidden = !mobile.matches && !toggle.hasAttribute('data-menu-always'); closeMenu(); }
+    function syncMenu() {
+      closeMenu();
+      toggle.hidden = !mobile.matches && !toggle.hasAttribute('data-menu-always');
+      toggle.setAttribute('aria-controls', mobile.matches ? dialog.id : nav.id);
+    }
     syncMenu();
     mobile.addEventListener('change', syncMenu);
     toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (mobile.matches) {
+        const rect = toggle.getBoundingClientRect();
+        dialog.style.setProperty('--close-inset', Math.max(8, innerWidth - rect.right) + 'px');
+        dialog.style.setProperty('--bar-top', Math.max(0, rect.top - 12) + 'px');
+        document.documentElement.classList.add('menu-open');
+        dialog.showModal();
+        dismiss.focus({preventScroll:true});
+        toggle.setAttribute('aria-expanded', 'true');
+      } else {
+        const open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
     });
+    dismiss.addEventListener('click', closeMenu);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closeMenu(); });
+    dialog.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return;
+      const items = dialog.querySelectorAll('a[href], button');
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    });
+    dialog.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
     nav.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); toggle.focus(); }
@@ -32,6 +84,7 @@
     document.addEventListener('click', event => {
       if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target)) closeMenu();
     });
+    window.addEventListener('pagehide', closeMenu);
   }
   const config = window.TUFF_CUTS || {};
   document.querySelectorAll('[data-barber]').forEach(link => {
@@ -58,8 +111,7 @@
     '.reviews-heading', '.review', '.call-layout > div',
     '.shop-gallery > figure', '.payment-strip', '.payment-heading', '.payment-method',
     '.payment-instructions', '.payment-contact', '.legal-content > *',
-    '.footer-top', '.footer-bottom', '.landing-intro', '.landing-actions > a',
-    '.landing-details', '.landing-footer'
+    '.landing-intro', '.landing-actions > a', '.landing-details'
   ].join(', ')));
   [
     '.hero-copy', '.visit-grid', '.owner-profile', '.barber-list', '.reviews-list',
@@ -105,7 +157,8 @@
   const carousel = document.querySelector('.cuts-carousel');
   if (!carousel) return;
   const stage = carousel.querySelector('.cuts-stage');
-  const originals = [...carousel.querySelectorAll('.cut-slide')];
+  const originals = [...stage.querySelectorAll('.cut-slide')];
+  const credit = carousel.querySelector('.cut-credit');
   const count = originals.length;
   // Identical copies on both sides allow seamless native scrolling in either direction.
   const copy = slide => {
@@ -113,13 +166,13 @@
     clone.setAttribute('aria-hidden', 'true');
     return clone;
   };
-  stage.prepend(...originals.map(copy));
-  stage.append(...originals.map(copy));
-  const slides = [...stage.querySelectorAll('.cut-slide')];
   const prev = carousel.querySelector('[data-cut-prev]');
   const next = carousel.querySelector('[data-cut-next]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 3, drag, initialized = false;
+  const slides = count === 1 ? originals : [...originals.map(copy), ...originals, ...originals.map(copy)];
+  stage.replaceChildren(...slides);
+  carousel.querySelector('.cut-dots').replaceChildren();
   const dots = originals.map((slide, i) => {
     slide.setAttribute('role', 'group');
     slide.setAttribute('aria-roledescription', 'slide');
@@ -133,7 +186,7 @@
   });
   function cycleWidth() { return slides[count].offsetLeft - slides[0].offsetLeft; }
   function recenter() {
-    if (!initialized) return;
+    if (!initialized || count === 1) return;
     const cycle = cycleWidth();
     if (!cycle) return;
     const shift = stage.scrollLeft < cycle ? cycle : stage.scrollLeft >= cycle * 2 ? -cycle : 0;
@@ -158,9 +211,13 @@
     });
     dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
     carousel.querySelector('.cut-count').textContent = `${String(current + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
+    const barber = originals[current].dataset.barber;
+    credit.href = '#' + barber;
+    credit.textContent = 'Cut by ' + window.TUFF_CUTS.barbers[barber].name;
     carousel.querySelector('.cut-title').textContent = originals[current].dataset.title;
   }
   function goTo(index, instant = false) {
+    if (count === 1) { update(); return; }
     const logical = (index + count) % count;
     const viewport = stage.getBoundingClientRect();
     const screenCenter = viewport.left + stage.clientWidth / 2;
@@ -177,6 +234,54 @@
   }
   carousel.classList.add('is-ready');
   carousel.querySelector('.cuts-controls').hidden = false;
+  // Use the same photos and barber assignments in the shop gallery and the profiles.
+  for (const profile of document.querySelectorAll('[data-profile-gallery]')) {
+    const name = window.TUFF_CUTS.barbers[profile.id].name;
+    const gallery = document.createElement('section');
+    gallery.className = 'profile-gallery';
+    gallery.setAttribute('aria-label', 'Cuts by ' + name);
+    const strip = document.createElement('div');
+    strip.className = 'profile-cuts';
+    strip.id = profile.id + '-photos';
+    for (const slide of originals.filter(slide => slide.dataset.barber === profile.id)) {
+      const figure = document.createElement('figure');
+      const image = slide.querySelector('img').cloneNode();
+      image.sizes = '(max-width:700px) 44vw, 148px';
+      const caption = document.createElement('figcaption');
+      caption.textContent = slide.dataset.title;
+      figure.append(image, caption);
+      strip.append(figure);
+    }
+    const controls = document.createElement('div');
+    controls.className = 'profile-scroll-controls';
+    const hint = document.createElement('span');
+    hint.textContent = 'Swipe to see more';
+    controls.append(hint);
+    const buttons = [prev, next].map((source, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', (i ? 'Next' : 'Previous') + ' photo by ' + name);
+      button.setAttribute('aria-controls', strip.id);
+      button.append(source.querySelector('svg').cloneNode(true));
+      button.addEventListener('click', () => {
+        const step = strip.firstElementChild.offsetWidth + parseFloat(getComputedStyle(strip).columnGap);
+        strip.scrollBy({left: i ? step : -step, behavior: reduced.matches ? 'instant' : 'smooth'});
+      });
+      controls.append(button);
+      return button;
+    });
+    function updateControls() {
+      const end = strip.scrollWidth - strip.clientWidth;
+      controls.hidden = end < 2;
+      buttons[0].disabled = strip.scrollLeft <= 1;
+      buttons[1].disabled = strip.scrollLeft >= end - 1;
+    }
+    gallery.append(strip, controls);
+    profile.append(gallery);
+    strip.addEventListener('scroll', updateControls, {passive:true});
+    new ResizeObserver(updateControls).observe(strip);
+    updateControls();
+  }
   goTo(current, true);
   initialized = true;
   stage.addEventListener('scroll', update, {passive:true});
@@ -203,7 +308,7 @@
   stage.addEventListener('pointercancel', endDrag);
   stage.addEventListener('lostpointercapture', endDrag);
   stage.addEventListener('wheel', event => {
-    if (event.ctrlKey) return;
+    if (event.ctrlKey || count === 1) return;
     if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientWidth : 1);
     event.preventDefault(); stage.scrollLeft += delta; update();
@@ -219,8 +324,8 @@
   const call = document.createElement('a');
   call.className = 'floating-call';
   call.href = shopPhone.getAttribute('href');
-  call.setAttribute('aria-label', 'Call Tuff Cut Barbershop');
-  call.title = 'Call the shop';
+  call.setAttribute('aria-label', 'Book your appointment');
+  call.title = 'Book your appointment';
   call.hidden = true;
   call.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.69 2.79a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.89.34 1.83.57 2.79.69A2 2 0 0 1 22 16.92z"/></svg>';
   document.body.append(call);
