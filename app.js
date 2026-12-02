@@ -49,8 +49,9 @@
     }
     syncMenu();
     mobile.addEventListener('change', syncMenu);
-    toggle.addEventListener('click', () => {
+    toggle.addEventListener('click', event => {
       if (mobile.matches) {
+        dialog.classList.toggle('pointer-open', event.detail > 0);
         const rect = toggle.getBoundingClientRect();
         dialog.style.setProperty('--close-inset', Math.max(8, innerWidth - rect.right) + 'px');
         dialog.style.setProperty('--bar-top', Math.max(0, rect.top - 12) + 'px');
@@ -67,6 +68,7 @@
     dismiss.addEventListener('click', closeMenu);
     dialog.addEventListener('cancel', event => { event.preventDefault(); closeMenu(); });
     dialog.addEventListener('keydown', event => {
+      dialog.classList.remove('pointer-open');
       if (event.key !== 'Tab') return;
       const items = dialog.querySelectorAll('a[href], button');
       const first = items[0], last = items[items.length - 1];

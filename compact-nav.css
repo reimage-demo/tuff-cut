@@ -52,3 +52,6 @@ html.menu-open,html.menu-open body{overflow:hidden}
   .js .subpage .site-header:has(.simple-nav){display:flex;justify-content:space-between;align-items:center}
   .js .site-header .simple-nav{display:none}
 }
+
+.mobile-menu .menu-dismiss { appearance: none; border: 0; box-shadow: none; background: transparent; -webkit-tap-highlight-color: transparent; }
+.mobile-menu.pointer-open .menu-dismiss:focus { outline: none; }
