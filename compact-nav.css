@@ -54,4 +54,5 @@ html.menu-open,html.menu-open body{overflow:hidden}
 }
 
 .mobile-menu .menu-dismiss { appearance: none; border: 0; box-shadow: none; background: transparent; -webkit-tap-highlight-color: transparent; }
-.mobile-menu.pointer-open .menu-dismiss:focus { outline: none; }
+.mobile-menu .menu-dismiss:focus { outline: none; }
+.mobile-menu:not(.pointer-open) .menu-dismiss:focus-visible { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-size: 24px 2px; background-position: center bottom 4px; }
