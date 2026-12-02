@@ -76,7 +76,7 @@ body:not(.subpage) .site-header{padding-block:10px;min-height:100px}
 .footer-top .brand-logo{width:136px}
 .hero{background:#080808;color:#fff;--grey:#b8b8b8;height:min(416px,calc(100svh - 100px))}
 .owner-copy .button,.header-call{background:#202020;border-color:#202020;color:#fff}
-.owner-copy .button:hover,.header-call:hover{background:#444}
+.owner-copy .button:hover{background:#444}
 .hero-equipment img{mix-blend-mode:normal}
 .visit-band{background:#fff;border-bottom:1px solid var(--line)}
 .barbers-section{background:#dededc}
@@ -183,7 +183,7 @@ body:not(.subpage) .site-header{padding-block:10px;min-height:100px}
 .cut-credit{font-size:14px;text-decoration:none;text-underline-offset:3px}
 .portfolio-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:inherit;font-weight:600;text-decoration:none;text-underline-offset:4px;color:inherit}
 .portfolio-link{margin-top:10px;text-decoration:none}
-@media(hover:hover){a[href]:hover{text-decoration:underline}}
+@media(hover:hover){a[href]:not(:where(.button,.header-call,.landing-action)):hover{text-decoration:underline}}
 .profile-gallery{grid-column:1/-1;min-width:0}
 .profile-cuts{display:flex;justify-content:safe center;gap:clamp(16px,2vw,24px);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:18px}
 .profile-cuts figure{flex:0 0 clamp(120px,12vw,137px);scroll-snap-align:start;min-width:0}
