@@ -207,13 +207,16 @@ html.menu-open,html.menu-open body{overflow:hidden}
   .site-header .header-actions {column-gap:8px}
 }
 
-/* Desktop navigation hover follows RentMeCT's text-color treatment. */
+/* Match the flat pointer-hover state of RentMeCT's desktop social links. */
 @media (min-width: 801px) and (hover: hover) and (pointer: fine) {
-  :is(.site-header :is(.main-nav,.simple-nav) > a):hover:not(:focus-visible) {
-    color: var(--grey, #5e5e5e) !important;
+  :is(.site-header .social-icons a):hover:not(:focus-visible) {
+    color: inherit !important;
     background: transparent !important;
     text-decoration: none !important;
     border-color: transparent !important;
     box-shadow: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
+  :is(.site-header .social-icons a):hover:not(:focus-visible) img { opacity: 1 !important; }
 }
