@@ -182,3 +182,23 @@ html.menu-open,html.menu-open body{overflow:hidden}
 #mobile-menu[open] { grid-template-rows: auto minmax(0, 1fr) auto; }
 #mobile-menu[open] .mobile-menu-content { min-height: 0; padding-bottom: clamp(12px, calc(10dvh - 38px), 44px); }
 #mobile-menu[open] .mobile-menu-content::after { content: none; }
+
+/* Keep the first link at the shared viewport coordinate on every page. */
+#mobile-menu[open] .mobile-menu-content { padding-top: 0; }
+#mobile-menu[open] .mobile-menu-content::before {
+  content: "";
+  display: block;
+  flex: 0 0 var(--menu-leading-space, 0px);
+}
+.site-header .social-icons img { width: 15.2px; height: 15.2px; }
+#mobile-menu[open] .social-icons img { width: 25.6px; height: 25.6px; }
+#mobile-menu[open] .menu-dismiss, #mobile-menu[open] .menu-dismiss:is(:hover, :active, :focus, :focus-visible) {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#mobile-menu[open] .menu-dismiss:focus-visible { color: currentColor; }
+#mobile-menu[open] .menu-dismiss:focus-visible::before, #mobile-menu[open] .menu-dismiss:focus-visible::after { height: 3px; }

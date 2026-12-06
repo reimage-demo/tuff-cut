@@ -13,6 +13,24 @@
   if (toggle && nav) {
     const mobile = window.matchMedia('(max-width:800px), (max-width:960px) and (max-height:540px) and (pointer:coarse)');
     const dialog = document.createElement('dialog');
+    // Row-top coordinates in CSS pixels, measured from the visible viewport.
+    const rowPositions = [[667, 60], [750, 99], [812, 140], [844, 163], [932, 230]];
+    function alignFirstMenuRow() {
+      if (!dialog.open) return;
+      const area = dialog.querySelector('.mobile-menu-content');
+      const height = dialog.getBoundingClientRect().height;
+      let top = rowPositions[0][1];
+      for (let i = 1; i < rowPositions.length; i++) {
+        const [low, start] = rowPositions[i - 1];
+        const [high, end] = rowPositions[i];
+        const fraction = Math.max(0, Math.min(1, (height - low) / (high - low)));
+        top += fraction * (end - start);
+      }
+      const space = Math.max(0, top - area.getBoundingClientRect().top);
+      area.style.setProperty('--menu-leading-space', space + 'px');
+    }
+    const rowObserver = new ResizeObserver(alignFirstMenuRow);
+    rowObserver.observe(dialog);
     dialog.className = 'mobile-menu';
     dialog.id = 'mobile-menu';
     dialog.setAttribute('aria-label', 'Site menu');
@@ -72,6 +90,9 @@
         dialog.style.setProperty('--close-y', (rect.top + rect.height / 2) + 'px');
         document.documentElement.classList.add('menu-open');
         dialog.showModal();
+        alignFirstMenuRow();
+        rowObserver.observe(dialog.querySelector('.mobile-menu-content'), {box: 'border-box'});
+        dialog.querySelector('.mobile-menu-content').scrollTop = 0;
         dismiss.focus({preventScroll:true});
         toggle.setAttribute('aria-expanded', 'true');
       } else {
