@@ -209,7 +209,7 @@ html.menu-open,html.menu-open body{overflow:hidden}
 
 /* Desktop navigation hover follows RentMeCT's text-color treatment. */
 @media (min-width: 801px) and (hover: hover) and (pointer: fine) {
-  :is(.site-header .main-nav > a):hover:not(:focus-visible) {
+  :is(.site-header :is(.main-nav,.simple-nav) > a):hover:not(:focus-visible) {
     color: var(--grey, #5e5e5e) !important;
     background: transparent !important;
     text-decoration: none !important;
