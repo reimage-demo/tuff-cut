@@ -142,7 +142,7 @@ html.menu-open,html.menu-open body{overflow:hidden}
   box-sizing: border-box;
   flex: none;
   width: min(84vw, 100%);
-  margin: clamp(12px, calc(10dvh - 38px), 44px) auto 0;
+  margin: 0 auto max(12px, env(safe-area-inset-bottom));
   border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
   padding: 4px 0 0;
   color: inherit;
@@ -178,3 +178,7 @@ html.menu-open,html.menu-open body{overflow:hidden}
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+#mobile-menu[open] { grid-template-rows: auto minmax(0, 1fr) auto; }
+#mobile-menu[open] .mobile-menu-content { min-height: 0; padding-bottom: clamp(12px, calc(10dvh - 38px), 44px); }
+#mobile-menu[open] .mobile-menu-content::after { content: none; }
