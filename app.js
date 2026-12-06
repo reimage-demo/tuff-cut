@@ -35,6 +35,7 @@
     content.append(links);
     const social = header.querySelector('.social-icons');
     if (social) content.append(social.cloneNode(true));
+    content.insertAdjacentHTML('beforeend', '<p class="menu-credit"><span>POWERED BY</span> <a href="https://reimagebs.com" target="_blank" rel="noopener noreferrer">REIMAGE</a></p>');
     dialog.append(bar, content);
     document.body.append(dialog);
 
