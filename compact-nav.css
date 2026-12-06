@@ -202,3 +202,7 @@ html.menu-open,html.menu-open body{overflow:hidden}
 }
 #mobile-menu[open] .menu-dismiss:focus-visible { color: currentColor; }
 #mobile-menu[open] .menu-dismiss:focus-visible::before, #mobile-menu[open] .menu-dismiss:focus-visible::after { height: 3px; }
+
+@media (min-width:801px) {
+  .site-header .header-actions {column-gap:8px}
+}
